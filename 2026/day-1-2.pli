@@ -1,0 +1,66 @@
+/* day-1-1.pli - advent of code 2026 day 1 problem 1 */
+
+/* run with
+./day-1-1 < day-1-1.txt
+*/
+
+main: procedure options(main);
+    declare idCounts(1000) fixed initial (0);  /* ID is index into here that has the count of that ID */
+    declare id fixed;
+    declare count fixed initial (0);
+    declare i fixed;
+
+    idCounts = 0;
+
+    on endfile go to processResults;
+
+    loopy: do while (1);
+         get list (id);
+
+         count = count + 1;
+         idCounts(id) = idCounts(id) + 1;
+    end loopy;
+
+  processResults: begin;
+    declare (min1, min2, min3) fixed init(-1);
+    declare (minid1, minid2, minid3) fixed init(-1);
+    declare idCount fixed;
+
+    put skip list ('count', count);
+
+    put skip list ("processing results");
+
+    minid1 = findSmollestId;
+    idCounts(minid1) = 32000;
+    minid2 = findSmollestId;
+    idCounts(minid2) = 32000;
+    minid3 = findSmollestId;
+    idCounts(minid3) = 32000;
+
+    put skip list ('minen: ');
+    put skip list (minid1, min1);
+    put skip list (minid2, min2);
+    put skip list (minid3, min3);
+    
+    put skip list ('final answer:', minid1 * minid2 * minid3);
+
+    findSmollestId: procedure returns(fixed);
+        declare i fixed;
+        declare min fixed initial(32000);
+        declare minId fixed initial(0);
+
+        loop: do i = 1 to 999;
+            if idCounts(i) > 0 & idCounts(i) < min then do;
+                min = idCounts(i);
+                minId = i;
+            end;
+        end loop;
+        
+        put skip list ('leaving with minId', minId);
+        return (minId);
+
+    end findSmollestId;
+
+    end;
+
+end main;
