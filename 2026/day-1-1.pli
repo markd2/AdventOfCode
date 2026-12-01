@@ -1,0 +1,68 @@
+/* day-1-1.pli - advent of code 2026 day 1 problem 1 */
+
+/* run with
+./day-1-1 < day-1-1.txt
+*/
+
+main: procedure options(main);
+    declare idCounts(1000) fixed initial (0);  /* ID is index into here that has the count of that ID */
+    declare id fixed;
+    declare count fixed initial (0);
+    declare i fixed;
+
+    idCounts = 0;
+
+/*    loopy3: do i = 1 to 999; idCounts(i) = 0; end;*/
+
+
+    on endfile go to processResults;
+
+    loopy: do while (1);
+         get list (id);
+
+         count = count + 1;
+         idCounts(id) = idCounts(id) + 1;
+    end loopy;
+
+  processResults: begin;
+    declare (max1, max2, max3) fixed init(-1);
+    declare (maxid1, maxid2, maxid3) fixed init(-1);
+    declare idCount fixed;
+
+    put skip list ('count', count);
+
+    put skip list ("processing results");
+
+    maxid1 = findBiggestId;
+    idCounts(maxid1) = -1;
+    maxid2 = findBiggestId;
+    idCounts(maxid2) = -1;
+    maxid3 = findBiggestId;
+    idCounts(maxid3) = -1;
+
+    put skip list ('maxen: ');
+    put skip list (maxid1, max1);
+    put skip list (maxid2, max2);
+    put skip list (maxid3, max3);
+    
+    put skip list ('final answer:', maxid1 * maxid2 * maxid3);
+
+    findBiggestId: procedure returns(fixed);
+        declare i fixed;
+        declare max fixed initial(-1);
+        declare maxId fixed;
+
+        loop: do i = 1 to 999;
+            if idCounts(i) > max then do;
+                max = idCounts(i);
+                maxId = i;
+            end;
+        end loop;
+
+        return (maxId);
+
+    end findBiggestId;
+
+    end;
+
+end main;
