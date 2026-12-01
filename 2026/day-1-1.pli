@@ -1,7 +1,7 @@
 /* day-1-1.pli - advent of code 2026 day 1 problem 1 */
 
 /* run with
-./day-1-1 < day-1-1.txt
+./day-1-1 < day-1.txt
 */
 
 main: procedure options(main);
