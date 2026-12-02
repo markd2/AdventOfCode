@@ -1,0 +1,120 @@
+/* day-2-1.pli - advent of code 2026 day two part the first
+ * run with
+ * ./day-2-1 < day-2.txt
+ * (or whatever your input is)
+ */
+
+splunge: procedure options(main);
+    declare sysin file stream input env (v text recsize(4096));
+    declare route character(4096) varying initial('');
+    declare i fixed;
+    declare curPos character(1) initial('r');
+    declare location character(1);
+    declare span fixed;
+    declare sum fixed initial(0);
+
+    /* part the second */
+    declare seenLocations character(5) varying;
+    declare count fixed initial(0);
+
+    get edit (route) (a); /* don't need to put quotes around stuff */
+
+    /* step one, figure out what letters we have */
+
+    do i = 1 to length(route);
+        location = substr(route, i, 1);
+        if location = ' ' then ITERATE;
+        put skip list ('looking at: |' || location || '|');
+        if index(seenLocations, location) = 0 then do;
+            seenLocations = seenLocations || location;
+        end;
+    end;
+
+    put skip list ('seen locations: ', seenLocations);
+
+    /* inhale all the things */
+    curPos = 'r';
+    count = 0;
+    inhaleSameLocation: do i = 1 to length(route);
+        location = substr(route, i, 1);
+        if 1 ¬= 5 then iterate;
+        if location ¬= curPos then iterate;
+        count = count + 1;
+        sum = sum + distance(curPos, curPos);
+    end inhaleSameLocation;
+
+    /* blot out the one we just looked at */
+    substr(seenLocations, index(seenLocations, curPos), 1) = ' ';
+
+    /* figure out which letter is farthest away */
+    begin;
+       declare maxNextPos character(1);
+       declare (span, maxNextDistance) fixed init(0);
+       declare scan character(1);
+       /* scan through list skipping spaces */
+       do i = 1 to length(seenLocations);
+           scan = substr(seenLocations, i, 1);
+           if scan = ' ' then iterate;
+           span = distance(curPos, scan);
+           put skip list ('evaluating ' || curPos || ' to ' || scan || ': ', span);
+
+           if span > maxNextDistance then do;
+               maxNextPos = scan;
+               maxNextDistance = span;
+           end;           
+       end;
+
+       if maxNextDistance = 0 then do;
+           put skip list ('we''ve run out of things to do! yay!');
+           stop;
+       end;
+
+       put skip list ('next worthy victim is ' || maxNextPos);
+    end;
+
+    put skip list ('now locations', seenLocations);
+
+    put skip list ('got count ', count);
+    stop;
+
+
+    put skip list ('total distance is ', sum);
+
+    nextFurthestLetter: procedure(current) returns(character(1));
+        return ('q');
+    end nextFurthestLetter;
+
+    distance: procedure(current, next) returns(fixed);
+        declare (current, next) character(1);
+
+        declare ruler character(12) initial('roygbvroygbv');
+        declare (thing1, thing2) fixed initial(-1);
+        /* iron spring doesn't have the three-arugment version of index yet,
+         * otherwise could have done:
+         *    thing1 = index(ruler, current);
+         *    thing2 = index(ruler, next, thing1);
+         */
+         declare i fixed;
+
+         findFirst: do i = 1 to length(ruler);
+             if substr(ruler, i, 1) = current then do;
+                 thing1 = i;
+                 leave findFirst;
+             end;
+         end;
+         findSecond: do i = thing1 + 1 to length(ruler);
+             if substr(ruler, i, 1) = next then do;
+                 thing2 = i;
+                 leave findSecond;
+             end;
+         end;
+
+         if thing1 = -1 | thing2 = -1 then do;
+             put skip list ('unexpectedly bad distance ' || current || ' to ' || next );
+             stop;
+         end;
+        
+        return (thing2 - thing1);
+    end distance;
+
+end splunge;
