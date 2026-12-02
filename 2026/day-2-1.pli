@@ -1,0 +1,63 @@
+/* day-2-1.pli - advent of code 2026 day two part the first
+ * run with
+ * ./day-2-1 < day-2.txt
+ * (or whatever your input is)
+ */
+
+splunge: procedure options(main);
+    declare sysin file stream input env (v text recsize(4096));
+    declare route character(4096) varying initial('');
+    declare i fixed;
+    declare curPos character(1) initial('r');
+    declare newPos character(1);
+    declare span fixed;
+    declare sum fixed initial(0);
+
+    get edit (route) (a); /* don't need to put quotes around stuff */
+
+    do i = 1 to length(route);
+        newPos = substr(route, i, 1);
+        if newPos = ' ' then iterate;
+        
+        span = distance(curPos, newPos);
+        sum = sum + span;
+        
+        curPos = newPos;
+    end;
+
+    put skip list ('total distance is ', sum);
+
+    distance: procedure(current, next) returns(fixed);
+        declare (current, next) character(1);
+
+        declare ruler character(12) initial('roygbvroygbv');
+        declare (thing1, thing2) fixed initial(-1);
+        /* iron spring doesn't have the three-arugment version of index yet,
+         * otherwise could have done:
+         *    thing1 = index(ruler, current);
+         *    thing2 = index(ruler, next, thing1);
+         */
+         declare i fixed;
+
+         findFirst: do i = 1 to length(ruler);
+             if substr(ruler, i, 1) = current then do;
+                 thing1 = i;
+                 leave findFirst;
+             end;
+         end;
+         findSecond: do i = thing1 + 1 to length(ruler);
+             if substr(ruler, i, 1) = next then do;
+                 thing2 = i;
+                 leave findSecond;
+             end;
+         end;
+
+         if thing1 = -1 | thing2 = -1 then do;
+             put skip list ('unexpectedly bad distance ' || current || ' to ' || next );
+             stop;
+         end;
+        
+        return (thing2 - thing1);
+    end distance;
+
+end splunge;
