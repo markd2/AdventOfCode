@@ -7,15 +7,96 @@
 splunge: procedure options(main);
     declare sysin file stream input env (v text recsize(4096));
     declare route character(4096) varying initial('');
+    declare newRoute character(4096) varying initial('');
     declare totes fixed;
 
+    /* part the second */
+    declare seenLocations character(6) varying;
+    declare location character(1);
+    declare curPos character(1) init('r');
+
+
     get edit (route) (a); /* don't need to put quotes around stuff */
-    totes = totalDistance(route);
+
+    /* figure out what letters we have in the route*/
+
+    do i = 1 to length(route);
+        location = substr(route, i, 1);
+        if location = ' ' then ITERATE;
+        if index(seenLocations, location) = 0 then do;
+            seenLocations = seenLocations || location;
+        end;
+    end;
+
+    /* we start with 'r'.  hoover those up, then continue for each furthest location. */
+    hoovertron: do while(1);
+
+        /* hoover up all the 'r's */
+        do i = 1 to length(route);
+            location = substr(route, i, 1);
+            if location = ' ' then ITERATE;
+            if location = curPos then do;
+                newRoute = newRoute || location;
+            end;
+        end;
+
+        curPos = nextFurthestLetter(curPos);
+        if curPos = ' ' then do;
+            put skip list ('all done!');
+            leave hoovertron;
+        end;
+
+
+    end hoovertron;
+
+    totes = totalDistance(newRoute);
 
     put skip list ('total distance is ', totes);
 
     stop;
 
+    /* ------------------------------ */
+    clearPosition: procedure(current);
+        declare current character(1);
+
+        substr(seenLocations, index(seenLocations, current), 1) = ' ';
+    end clearPosition;
+
+
+    /* ------------------------------ */
+    /* figure out which letter is now farthest away from the given one.
+     * accesses seenLocations.  Space out locations that have been used
+     */
+    nextFurthestLetter: procedure(current) returns(character(1));
+        declare current character(1);
+
+        declare maxNextPos character(1);
+        declare (span, maxNextDistance) fixed init(0);
+        declare scan character(1);
+
+
+        /* scan through list skipping spaces */
+        do i = 1 to length(seenLocations);
+            scan = substr(seenLocations, i, 1);
+            if scan = ' ' | scan = current then iterate;
+            span = distance(current, scan);
+
+            if span > maxNextDistance then do;
+                maxNextPos = scan;
+                maxNextDistance = span;
+            end;           
+        end;
+
+        if maxNextDistance = 0 then do;
+            return (' ');
+        end;
+
+        call clearPosition(current);
+
+        return (maxNextPos);
+    end nextFurthestLetter;
+
+    /* -------------------- */
     totalDistance: procedure(route) returns(fixed);
         declare route character(*) varying;
 
@@ -37,6 +118,7 @@ splunge: procedure options(main);
         return (sum);
     end totalDistance;
 
+    /* -------------------- */
     distance: procedure(current, next) returns(fixed);
         declare (current, next) character(1);
 
