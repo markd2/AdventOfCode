@@ -7,24 +7,45 @@ florbmonster: procedure options(main);
     declare line character(141) varying;
     declare row fixed init(1);
     declare treeCount fixed init(0);
-    declare totalTrees fixed init(0);
+    
+    declare 1 points(1000),
+               2 row fixed,
+               2 column fixed;
+    declare pointCount fixed init(0);
 
     grid = 0;
+
+    do i = 1 to 1000; points(i).row = 0; points(i).column = 0; end;
     
     get edit (line) (a);
     order = length(line);
-    totalTrees = fillRow(line, order, row);
-    totalTrees = totalTrees + treeCount;
+    call fillRow(line, order, row);
 
     do row = 2 to order;
         get edit (line) (a);
         order = length(line);
         treeCount = fillRow(line, order, row);
-        totalTrees = totalTrees + treeCount;
     end;
 
+    call extractPoints;
+
     call printGrid;
-    put skip list ('total trees: ', totalTrees);
+    call printPoints;
+    
+
+    /* -------------------- */
+    extractPoints: procedure;
+        declare (row, column) fixed;
+        do row = 1 to order;
+            do column = 1 to order;
+                if grid(row, column) = 1 then do;
+                    pointCount = pointCount + 1;
+                    points(pointCount).row = row;
+                    points(pointCount).column = column;
+                end;
+            end;
+        end;
+    end extractPoints;
 
     /* -------------------- */
     fillRow: procedure(line, order, row) returns(fixed);
@@ -33,7 +54,6 @@ florbmonster: procedure options(main);
         declare row fixed;
         declare column fixed;
         declare scan character(1);
-        declare treeCount fixed init(0);
 
         do column = 1 to order;
             scan = substr(line, column, 10);
@@ -42,10 +62,8 @@ florbmonster: procedure options(main);
             end;
             else if scan = '#' then do;
                 grid(row, column) = 1;
-                treeCount = treeCount + 1;
             end;
         end;
-        return (treeCount);
     end fillRow;
 
     /* -------------------- */
@@ -63,6 +81,18 @@ florbmonster: procedure options(main);
             put skip list ('');
         end;
     end printGrid;
+
+    /* -------------------- */
+    printPoints: procedure;
+        declare i fixed;
+        put skip list ('total points: ', pointCount);
+        put skip;
+
+        do i = 1 to pointCount;
+            put edit (i, ':', points(i).row, points(i).column) (F(3,0), A, F(4,0), F(4,0));
+            put skip;
+        end;
+    end printPoints;
 
 end florbmonster;
 
