@@ -16,6 +16,99 @@ I did tend to pre-proess files to stick a trailing space on the end of lines #lo
 
 ----------
 
+## Day 2
+
+### Part the first
+
+Farm that collects thunder from passing storms - cool.  Farm robot to follow a series of waypoints.
+How far will the current program take it.
+
+Colors roygbv, which repeat over and over ad infinitum.
+
+The input is what color to go to next - the immeidate next color.  so r->o is 1, r->r is 6.
+
+Looks like it starts at r, and then chews through the list one at a time.  Given a huge path, what distance is it?
+
+
+unexpected sharp corner:
+
+```
+         do i = thing1 + 1 to length(ruler);
+             if substr(ruler, i, 1) = next then do;
+                 put skip list ('found second at index ', i);
+                 thing2 = i;
+                 leave;
+         end;
+```
+
+notice that the if's do doesn't have a matching end.  so the loop above keept going.
+No compiler error, but a warning (buried in the listing file) about `63 (WRN401)1 Extra END statements generated.`
+
+Also, as expected, when using AI summary tools "hey in PL/I how do you
+break out of a loop like a C break", it'l lie like the lying liars
+they are.  Let's be careful out there.
+
+yay part the first works.
+
+### Part the second
+
+Looks like need to sort the items in maximal order, roygbvroygbv
+becomes rvgbyorvbgyor so sort by rvbgyor. That won't work,
+though. "The program vrvbvg could be rearranged into rvvvbg, a total
+distance of 33. which doesn't fit roygbv but just reversed.
+
+So look at the algoirthm as outlines.  The longest distance is
+a location to itself (since it has to skip over all of the
+other colors), so once we're in a color, we can scoot through it
+and consume them all, and from there, pick the next victim that's
+the farthest away from the current letter.
+
+the distance function can still be a workhorse for figuring out
+what's the next biggest one.
+
+Work through a string of roygbv, start with R, exhaust them.
+Then replace the R with an X or a space or something, then
+walk through the remaining items, do a distance from R
+(or current) to each of them. Pick the biggest, and
+then exhaust them. Replace with X.  repeat until done.
+
+Need to make sure we don't get fooled by characters that are not in use - my
+input doesn't have 'g' for instance (has all the others).
+
+so should do a scan of the input, and build a string of candidate colors
+to chew through. Luckily we all start on R.  arrrrrr
+
+Hit two kind of sharp corners with the language. The first is that
+this got treated as correct syntax (no errors, no warnings), but is
+nonsensical (unless it's doing a logical not of the string address
+or the string character resulting in a zero... that might make sense
+in a weird way), but this loop never ran.  Should have been
+`¬=`.
+
+```
+    do while (curPos ¬ ' ');
+```
+
+The second was a realization after I bashed my head against the proverbial
+wall trying to figure out why I was under-counting, always
+by a multiple of six (the length from the same location to another).
+
+I threw out my prior attempt (keeping the "what's the next closest
+letter).  I also was doing math at the time rather than accumulating
+a list and then processing it (figured I'd save the memory).  That actually
+may have been working correctly.  I noticed printing out the set of
+seen locations that I was missing one. The "list" (actually a string)
+of the letters of the locations was declared like this.
+
+```
+    declare seenLocations character(5) varying;
+```
+
+Not sure why I chose 5, maybe my off-by-one-start-with-zeros was thinking "ok, max index of
+5 because 0...5 is the six locations).  Changing that to a 6 made everything sparkling.
+
+----------
+
 ## Day 1
 
 in a dusty shed, trying to find things in unlabeld
