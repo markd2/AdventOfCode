@@ -45,22 +45,24 @@ splunge: procedure options(main);
             location = substr(route, i, 1);
             if location ¬= curPos then iterate;
             count = count + 1;
-            sum = sum + distance(curPos, curPos);
-            put skip list ('sum', sum, 'got plussed ', distance(curPos, curPos), ' for ' || curPos || '->' || curPos);
         end inhaleSameLocation;
 
-        put skip list ('found # of ' || curPos, count, 'sum is now', sum);
+        sum = sum + (count-1) * 6;
+
+        put skip list ('sum', sum, 'got bumped by 6 for ', count, curPos);
+        put skip list ('    and is now ', sum);
 
         nextPos = nextFurthestLetter(curPos);
         
         if nextPos = ' ' then leave processingLoop;
         put skip list ('    ' || curPos || '->' || nextPos);
         sum = sum + distance(curPos, nextPos);
-        put skip list ('sum2', sum, 'done got plussed ', distance(curPos, curPos), ' for ' || curPos || '->' || nextPos);
+        put skip list ('sum2', sum, 'done got plussed ', distance(curPos, nextPos), ' for ' || curPos || '->' || nextPos);
         curPos = nextPos;
 
        put skip list ('next worthy victim is ' || curPos);
     end processingLoop;
+    sum = sum + 6;
 
 
     put skip list ('total distance is ', sum);
