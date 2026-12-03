@@ -1,116 +1,42 @@
-/* day-2-1.pli - advent of code 2026 day two part the first
+/* day-2-2.pli - advent of code 2026 day two part the second
  * run with
- * ./day-2-1 < day-2.txt
+ * ./day-2-2 < day-2.txt
  * (or whatever your input is)
  */
 
 splunge: procedure options(main);
     declare sysin file stream input env (v text recsize(4096));
     declare route character(4096) varying initial('');
-    declare i fixed;
-    declare curPos character(1) initial('r');
-    declare nextPos character(1) initial('r');
-    declare location character(1);
-    declare span fixed;
-    declare sum fixed initial(0);
-
-    /* part the second */
-    declare seenLocations character(5) varying;
-    declare count fixed initial(0);
-    declare seenLocationCount fixed initial(0);
+    declare totes fixed;
 
     get edit (route) (a); /* don't need to put quotes around stuff */
+    totes = totalDistance(route);
 
-    /* step one, figure out what letters we have */
+    put skip list ('total distance is ', totes);
 
-    do i = 1 to length(route);
-        location = substr(route, i, 1);
-        if location = ' ' then ITERATE;
-/*        put skip list ('looking at: |' || location || '|'); */
-        if index(seenLocations, location) = 0 then do;
-            seenLocations = seenLocations || location;
+    stop;
+
+    totalDistance: procedure(route) returns(fixed);
+        declare route character(*) varying;
+
+        declare curPos character(1) initial('r');
+        declare newPos character(1);
+        declare i fixed;
+        declare span fixed;
+        declare sum fixed initial(0);
+
+        do i = 1 to length(route);
+            newPos = substr(route, i, 1);
+            if newPos = ' ' then iterate;
+
+            span = distance(curPos, newPos);
+            sum = sum + span;
+
+            curPos = newPos;
         end;
-    end;
+        return (sum);
+    end totalDistance;
 
-    put skip list ('seen locations: ', seenLocations);
-    seenLocationCount = length(seenLocations);
-
-    /* inhale all the things */
-    nextPos = 'r';
-    curPos = 'r';
-
-    processingLoop: do while (curPos ¬= ' ');
-        count = 0;
-        inhaleSameLocation: do i = 1 to length(route);
-            location = substr(route, i, 1);
-            if location ¬= curPos then iterate;
-            count = count + 1;
-        end inhaleSameLocation;
-
-        sum = sum + (count-1) * 6;
-
-        put skip list ('sum', sum, 'got bumped by 6 for ', count, curPos);
-        put skip list ('    and is now ', sum);
-
-        nextPos = nextFurthestLetter(curPos);
-        
-        if nextPos = ' ' then leave processingLoop;
-        put skip list ('    ' || curPos || '->' || nextPos);
-        sum = sum + distance(curPos, nextPos);
-        put skip list ('sum2', sum, 'done got plussed ', distance(curPos, nextPos), ' for ' || curPos || '->' || nextPos);
-        curPos = nextPos;
-
-       put skip list ('next worthy victim is ' || curPos);
-    end processingLoop;
-    sum = sum + 6;
-
-
-    put skip list ('total distance is ', sum);
-
-    /* ------------------------------ */
-    clearPosition: procedure(current);
-        declare current character(1);
-
-        substr(seenLocations, index(seenLocations, current), 1) = ' ';
-    end clearPosition;
-
-
-    /* ------------------------------ */
-    /* figure out which letter is now farthest away from the given one.
-     * accesses seenLocations.  Space out locations that have been used
-     */
-    nextFurthestLetter: procedure(current) returns(character(1));
-        declare current character(1);
-
-        declare maxNextPos character(1);
-        declare (span, maxNextDistance) fixed init(0);
-        declare scan character(1);
-
-
-        /* scan through list skipping spaces */
-        do i = 1 to length(seenLocations);
-            scan = substr(seenLocations, i, 1);
-            if scan = ' ' | scan = current then iterate;
-            span = distance(current, scan);
-            put skip list ('evaluating ' || current || ' to ' || scan || ': ', span);
-
-            if span > maxNextDistance then do;
-                maxNextPos = scan;
-                maxNextDistance = span;
-            end;           
-        end;
-
-        if maxNextDistance = 0 then do;
-            put skip list ('we''ve run out of things to do! yay!');
-            return (' ');
-        end;
-
-        call clearPosition(current);
-
-        return (maxNextPos);
-    end nextFurthestLetter;
-
-    /* ------------------------------ */
     distance: procedure(current, next) returns(fixed);
         declare (current, next) character(1);
 
