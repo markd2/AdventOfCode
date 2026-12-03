@@ -7,6 +7,9 @@ florbmonster: procedure options(main);
     declare line character(141) varying;
     declare row fixed init(1);
     declare treeCount fixed init(0);
+    declare squareSize fixed;
+    declare squareCount fixed;
+    declare totalSquares fixed init(0);
     
     declare 1 points(1000),
                2 row fixed,
@@ -31,7 +34,39 @@ florbmonster: procedure options(main);
 
     call printGrid;
     call printPoints;
-    
+
+    do squareSize = 2 to order;
+        squareCount = countSquares(squareSize);
+        totalSquares = totalSquares + squareCount;
+        if squareCount ¬= 0 then do;
+            put skip edit ('whoa, found', squareCount, ' for size', squareSize) (a, f(3,0), a, f(3,0));
+        end;
+    end;
+
+    put skip edit ('found', totalSquares) (a, F(3,0));
+
+    /* -------------------- */
+    countSquares: procedure(squareSize) returns(fixed);
+        declare squareSize fixed;
+
+        declare squareCount fixed init(0);
+        declare scan fixed;
+        declare (row, column) fixed;
+
+        do scan = 1 to pointCount;
+            row = points(scan).row;
+            column = points(scan).column;
+            if row + squareSize  > order | column + squareSize > order then iterate; /* falls off edge */
+
+            If grid(row + squareSize, column             ) = 0 then iterate;
+            if grid(row             , column + squareSize) = 0 then iterate;
+            if grid(row + squareSize, column + squareSize) = 0 then iterate;
+
+            squareCount = squareCount + 1;
+        end;
+
+        return (squareCount);
+    end;    
 
     /* -------------------- */
     extractPoints: procedure;
@@ -85,7 +120,6 @@ florbmonster: procedure options(main);
     /* -------------------- */
     printPoints: procedure;
         declare i fixed;
-        put skip list ('total points: ', pointCount);
         put skip;
 
         do i = 1 to pointCount;
