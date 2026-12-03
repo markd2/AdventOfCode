@@ -16,6 +16,35 @@ I did tend to pre-proess files to stick a trailing space on the end of lines #lo
 
 ----------
 
+## Day 3
+
+### Part the first
+
+tl;dr analyze a 141x141 grid of ons and offs, and count all the squares (of any size) formed by on-bits.
+
+Want to reduce the amount of bogus scanning through the data, so should always avoid looking at empty
+places.
+
+so thinking of inhaling the data and making a fixed/binary 2-D array with the `#` and `.` values. That'll
+make "is this location occupied" a fast array look up.
+
+Also keep a list of the known locations.  When going "hey, do we have any 3x3 squares", walk this list,
+and for each (x,y) there, look at (x+3,y), (x,y+3), (x+3,y+3). If all exist, we have a square anchored
+there.
+
+that'll mean (after initial pre-processing), we'll walk through that list once for each square size.
+The sizes of squares is the size of the dimension of the over-arching array.  In my input its is 141x141,
+which means 141 * length of list.  A quick vgrep shows ~15 per row, so 15 * 141 * 141, which is about
+300K.  that's do-able.
+
+Now langauge-wise, that list of x,ys.  Haven't done structures yet, so should figure out how to have
+a point structure, then make an array of those. I can count the number of '#'s while making the
+on/off list, and then use a `BEGIN` to dynamically size the list
+
+twist? Thinking it'll become rectangles instead of squares.
+
+----------
+
 ## Day 2
 
 ### Part the first
