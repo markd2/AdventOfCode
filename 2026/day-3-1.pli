@@ -2,9 +2,11 @@
  */
 
 florbmonster: procedure options(main);
+    declare sysin file stream input env (v text recsize(4096));
+
     declare order fixed;
-    declare grid(10,10) fixed;
-    declare line character(141) varying;
+    declare grid(141,141) fixed binary(7);
+    declare line character(150) varying;
     declare row fixed init(1);
     declare treeCount fixed init(0);
     declare squareSize fixed;
@@ -19,15 +21,16 @@ florbmonster: procedure options(main);
     grid = 0;
 
     do i = 1 to 1000; points(i).row = 0; points(i).column = 0; end;
-    
+
     get edit (line) (a);
     order = length(line);
     call fillRow(line, order, row);
+    put skip list ('length', length(line));
 
     do row = 2 to order;
         get edit (line) (a);
         order = length(line);
-        treeCount = fillRow(line, order, row);
+        call fillRow(line, order, row);
     end;
 
     call extractPoints;
@@ -46,7 +49,7 @@ florbmonster: procedure options(main);
     put skip edit ('found', totalSquares) (a, F(3,0));
 
     /* -------------------- */
-    countSquares: procedure(squareSize) returns(fixed);
+    countSquares: procedure(squareSizex) returns(fixed);
         declare squareSize fixed;
 
         declare squareCount fixed init(0);
@@ -58,7 +61,7 @@ florbmonster: procedure options(main);
             column = points(scan).column;
             if row + squareSize  > order | column + squareSize > order then iterate; /* falls off edge */
 
-            If grid(row + squareSize, column             ) = 0 then iterate;
+            if grid(row + squareSize, column             ) = 0 then iterate;
             if grid(row             , column + squareSize) = 0 then iterate;
             if grid(row + squareSize, column + squareSize) = 0 then iterate;
 
