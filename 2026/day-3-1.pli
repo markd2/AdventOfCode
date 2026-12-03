@@ -1,0 +1,68 @@
+/* day-3-1.pli - advent of code 2026 day 3 part 1
+ */
+
+florbmonster: procedure options(main);
+    declare order fixed;
+    declare grid(10,10) fixed;
+    declare line character(141) varying;
+    declare row fixed init(1);
+    declare treeCount fixed init(0);
+    declare totalTrees fixed init(0);
+
+    grid = 0;
+    
+    get edit (line) (a);
+    order = length(line);
+    totalTrees = fillRow(line, order, row);
+    totalTrees = totalTrees + treeCount;
+
+    do row = 2 to order;
+        get edit (line) (a);
+        order = length(line);
+        treeCount = fillRow(line, order, row);
+        totalTrees = totalTrees + treeCount;
+    end;
+
+    call printGrid;
+    put skip list ('total trees: ', totalTrees);
+
+    /* -------------------- */
+    fillRow: procedure(line, order, row) returns(fixed);
+        declare line character(*) varying;
+        declare order fixed;
+        declare row fixed;
+        declare column fixed;
+        declare scan character(1);
+        declare treeCount fixed init(0);
+
+        do column = 1 to order;
+            scan = substr(line, column, 10);
+            if scan = '.' then do;
+                grid(row, column) = 0;
+            end;
+            else if scan = '#' then do;
+                grid(row, column) = 1;
+                treeCount = treeCount + 1;
+            end;
+        end;
+        return (treeCount);
+    end fillRow;
+
+    /* -------------------- */
+    printGrid: procedure;
+        declare (row, column) fixed init(0);
+        put skip list ('');
+        do row = 1 to order;
+            do column = 1 to order;
+                if grid(row, column) = 0 then do;
+                    put edit ('.') (a);
+                end; else do;
+                    put edit ('#') (a);
+                end;
+            end;
+            put skip list ('');
+        end;
+    end printGrid;
+
+end florbmonster;
+
