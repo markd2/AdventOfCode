@@ -5,15 +5,15 @@ florbmonster: procedure options(main);
     declare sysin file stream input env (v text recsize(4096));
 
     declare order fixed;
-    declare grid(141,141) fixed binary(7);
-    declare line character(150) varying;
+    declare grid(150,150) fixed binary(1);
+    declare line character(4096) varying;
     declare row fixed init(1);
     declare treeCount fixed init(0);
     declare squareSize fixed;
     declare squareCount fixed;
     declare totalSquares fixed init(0);
     
-    declare 1 points(1000),
+    declare 1 points(5000),
                2 row fixed,
                2 column fixed;
     declare pointCount fixed init(0);
@@ -44,26 +44,35 @@ florbmonster: procedure options(main);
         if squareCount ¬= 0 then do;
             put skip edit ('whoa, found', squareCount, ' for size', squareSize) (a, f(3,0), a, f(3,0));
         end;
+        if squareCount = 0 then do;
+            put skip list ('nope, no squares size', squareSize);
+        end;
     end;
 
     put skip edit ('found', totalSquares) (a, F(3,0));
 
     /* -------------------- */
-    countSquares: procedure(squareSizex) returns(fixed);
+    countSquares: procedure(squareSize) returns(fixed);
         declare squareSize fixed;
+        declare size fixed;
 
         declare squareCount fixed init(0);
         declare scan fixed;
         declare (row, column) fixed;
+        size = squareSize - 1;
 
         do scan = 1 to pointCount;
             row = points(scan).row;
             column = points(scan).column;
-            if row + squareSize  > order | column + squareSize > order then iterate; /* falls off edge */
+            if row + size > order | column + size > order then iterate; /* falls off edge */
 
-            if grid(row + squareSize, column             ) = 0 then iterate;
-            if grid(row             , column + squareSize) = 0 then iterate;
-            if grid(row + squareSize, column + squareSize) = 0 then iterate;
+            if grid(row + size, column       ) = 0 then iterate;
+            if grid(row       , column + size) = 0 then iterate;
+            if grid(row + size, column + size) = 0 then iterate;
+
+            if squareSize = 6 then do;
+                put skip edit ('found size anchored at ', row, column) (a, f(3,0), f(3,0));
+            end;
 
             squareCount = squareCount + 1;
         end;
@@ -112,8 +121,11 @@ florbmonster: procedure options(main);
             do column = 1 to order;
                 if grid(row, column) = 0 then do;
                     put edit ('.') (a);
-                end; else do;
+                end; else if grid(row, column) = 1 then do;
                     put edit ('#') (a);
+                end; else do;
+                    put skip list ('bad value, man');
+                    stop;
                 end;
             end;
             put skip list ('');
