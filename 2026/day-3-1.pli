@@ -4,11 +4,10 @@
 florbmonster: procedure options(main);
     declare sysin file stream input env (v text recsize(4096));
 
-    declare order fixed;
+    declare order fixed init(999);
     declare grid(150,150) fixed binary(1);
     declare line character(4096) varying;
     declare row fixed init(1);
-    declare treeCount fixed init(0);
     declare squareSize fixed;
     declare squareCount fixed;
     declare totalSquares fixed init(0);
@@ -20,23 +19,17 @@ florbmonster: procedure options(main);
 
     grid = 0;
 
-    do i = 1 to 1000; points(i).row = 0; points(i).column = 0; end;
-
-    get edit (line) (a);
-    order = length(line);
-    call fillRow(line, order, row);
-    put skip list ('length', length(line));
-
-    do row = 2 to order;
+    do until (row > order);
         get edit (line) (a);
         order = length(line);
         call fillRow(line, order, row);
+        row = row + 1;
     end;
 
     call extractPoints;
 
-    call printGrid;
-    call printPoints;
+    /* call printGrid; */
+    /* call printPoints; */
 
     do squareSize = 2 to order;
         squareCount = countSquares(squareSize);
@@ -44,12 +37,9 @@ florbmonster: procedure options(main);
         if squareCount ¬= 0 then do;
             put skip edit ('whoa, found', squareCount, ' for size', squareSize) (a, f(3,0), a, f(3,0));
         end;
-        if squareCount = 0 then do;
-            put skip list ('nope, no squares size', squareSize);
-        end;
     end;
 
-    put skip edit ('found', totalSquares) (a, F(3,0));
+    put skip edit ('found', totalSquares) (a, F(5,0));
 
     /* -------------------- */
     countSquares: procedure(squareSize) returns(fixed);
@@ -138,7 +128,7 @@ florbmonster: procedure options(main);
         put skip;
 
         do i = 1 to pointCount;
-            put edit (i, ':', points(i).row, points(i).column) (F(3,0), A, F(4,0), F(4,0));
+            put edit (i, ':', points(i).row, points(i).column) (F(3,0), A, F(5,0), F(5,0));
             put skip;
         end;
     end printPoints;
