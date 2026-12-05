@@ -43,6 +43,31 @@ on/off list, and then use a `BEGIN` to dynamically size the list
 
 twist? Thinking it'll become rectangles instead of squares.
 
+(work work work, swear swear sware, write a C version, work work swear sware wtf omg dumb yay answer pl/i yay answer)
+
+So, got bit by the "array too small" issue with the list of points - thought 1000 would be enough, but wasn't
+smart enough to actually LOOK at the count or have some assert.  There were 1374.
+
+Also got bit by a PL/I-ism - using put edit with too small a numeric field, it truncated the most significant
+digits, so I saw
+
+```
+371: 141  47
+372: 141  58
+373: 141 101
+374: 141 106
+```
+
+and thought "oh, 374 **totally** fits in 1000, I'm good".  
+
+I had thought "I should try dynamic allocation in a BEGIN" which actually probably would have
+prevented this problem.  (plus I found the "do until" syntax that would prevent having to process
+the first line, get the order, and then do the rest of the lines.), so will check in 
+day-3-1.pli as-is working, and do a day-3-1-improved.pli with the language specific features
+so I can like learn them and apply them in subsequent problems (and maybe with the twist too.
+Going to hold off on that til the above is done).
+
+
 ----------
 
 ## Day 2
