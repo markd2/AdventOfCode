@@ -62,10 +62,31 @@ and thought "oh, 374 **totally** fits in 1000, I'm good".
 
 I had thought "I should try dynamic allocation in a BEGIN" which actually probably would have
 prevented this problem.  (plus I found the "do until" syntax that would prevent having to process
-the first line, get the order, and then do the rest of the lines.), so will check in 
-day-3-1.pli as-is working, and do a day-3-1-improved.pli with the language specific features
-so I can like learn them and apply them in subsequent problems (and maybe with the twist too.
-Going to hold off on that til the above is done).
+the first line, get the order, and then do the rest of the lines.)  Maybe I should do that.
+
+oooor, maybe not
+
+```
+    BEGIN;
+        declare 1 points(treeCount),
+                   2 row fixed,
+                   2 column fixed;
+        declare pointCount fixed init(0);
+
+        declare (row, column) fixed;
+        do row = 1 to order;
+            do column = 1 to order;
+                if grid(row, column) = 1 then do;
+                    pointCount = pointCount + 1;
+                    points(pointCount).row = row;  // compiler starts falling apart here.
+```
+
+gives internal compiler error. Need to try this on VMS if we have a PL/I compiler.  
+
+No shade to Iron Spring - one-personing a gigantic complex language is pretty amazing.
+
+### Part the second
+
 
 
 ----------
