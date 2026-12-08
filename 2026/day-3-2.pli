@@ -41,9 +41,6 @@ florbmonster: procedure options(main);
     do squareSize = 1 to order;
         squareCount = countSquares(squareSize);
         totalSquares = totalSquares + squareCount;
-        if squareCount ¬= 0 then do;
-            put skip edit ('whoa, found', squareCount, ' for size', squareSize) (a, f(3,0), a, f(3,0));
-        end;
     end;
 
     put skip edit ('found', totalSquares) (a, F(5,0));
@@ -58,7 +55,6 @@ florbmonster: procedure options(main);
         declare (row, column) fixed;
         declare (d1, d2) fixed;
         size = squareSize - 1;
-        put skip list ('   ');
 
         do scan = 1 to pointCount;
             row = points(scan).row;
@@ -68,7 +64,6 @@ florbmonster: procedure options(main);
             do d1 = -squareSize to squareSize-1;
                 d2 = squareSize;
                 if isSquareAt(row, column, d1, d2) then do;
-/*                    put skip edit ('found one at ', row, column, '   deltae', d1, d2) (A, F(4,0), F(4,0), A, F(4,0), F(4,0)); */
                     squareCount = squareCount + 1;
                 end;
             end;
@@ -86,106 +81,54 @@ florbmonster: procedure options(main);
 
         declare r fixed init(row);
         declare c fixed init(column);
-
-/*        if row ¬= 4 | column ¬= 1 | d1 ¬= 0 | d2 ¬= 1 then return (0); */
-
-/*        put skip edit ('izzit ', row, column, d1, d2) (A, F(3,0), F(3,0), F(3,0), F(3,0)); */
-
-/*
-        put skip list ('ok ', r, c, grid(r, c));
-        put skip list ('ok ', row, column, grid(r, c));
-*/
         
         /* blue */
         if grid(r, c) = 0 then do;
-/*            put skip list ("early 1"); */
             return (0);
         end;
 
         /* red */
         r = r + d1;
         c = c + d2;
-/*        put skip list ('eval at', r, c); */
 
-        if r < 1 | c < 1 | r > order | c > order then do;
-/*            put skip list ("early 2 oob"); */
-            return (0);
-        end;
+        if r < 1 | c < 1 | r > order | c > order then return (0);
 
         if grid(r, c) = 0 then do;
-/*            put skip list ("early 2"); */
             return (0);
         end;
 
         /* green */
         r = r + d2;
         c = c - d1;
-/*        put skip list ('eval at', r, c); */
 
-        if r < 1 | c < 1 | r > order | c > order then do;
-/*            put skip list ("early 3 oob"); */
-            return (0);
-        end;
+        if r < 1 | c < 1 | r > order | c > order then return (0);
 
         if grid(r, c) = 0 then do;
-/*            put skip list ("early 3"); */
             return (0);
         end;
 
         /* purple */
         r = r - d1;
         c = c - d2;
-/*        put skip list ('eval at', r, c); */
 
-        if r < 1 | c < 1 | r > order | c > order then do;
-/*            put skip list ("early 4 oob"); */
-            return (0);
-        end;
+        if r < 1 | c < 1 | r > order | c > order then return (0);
 
         if grid(r, c) = 0 then do;
-/*            put skip list ("early 4"); */
             return (0);
         end;
 
         /* check loop back to blue */
         r = r - d2;
         c = c + d1;
-/*        put skip list ('eval at', r, c); */
         
         if r ¬= row | c ¬= column then do;
             put skip list ('failed check - got to ', r, c, 'instead of ', row, column);
             return (0);
         end;
 
-
         return (1);  /* fell through, so we found one */
     end isSquareAt;
 
-    isSquareAtAxisAligned: procedure(row, column, d1, d2) returns (fixed);
-        declare (row, column, d1, d2) fixed;
-
-            if    row + d1 > order     | row + d1 < 1
-                | column + d1 > order  | column + d1 < 1
-                | row + d2 > order     | row + d2 < 1
-                | column + d2 > order  | column + d2 < 1
-            then do;
-                return (0);
-            end;
-            if grid(row,      column)      = 0 then do;
-                return (0); /* top-left */
-            end;
-            if grid(row + d1, column + d2) = 0 then do;
-                return (0); /* top-right */
-            end;
-            if grid(row + d2, column + d2) = 0 then do;
-                return (0); /* bottom-right */
-            end;
-            if grid(row + d2, column + d1) = 0 then do;
-                return (0); /* bottom-left */
-            end;
-
-        return (1);  /* fell through, so we found one */
-    end isSquareAtAxisAligned;
 
     /* -------------------- */
     extractPoints: procedure;

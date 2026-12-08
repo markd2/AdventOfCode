@@ -116,7 +116,21 @@ each of those visits a tree, then yay square". So the find squares will grow a l
 do all combinations of (0...squareSize)x2 or something, making sure not double-count 
 things
 
+... work work work ...
+
+well that was fun.  Actually took almost exactly two hours from "I finally have a bit
+of time to work on this even though it's been percolating in my dead for five days"
+to getting a correct answer.  it was the usual finding of corner cases (those were
+the biggest bugaboo, now that I have array bounds checking turned on, so I don't need
+to worry about that **as much** as before).
+
+Speaking of array bounds checking. Any real penalty?  It takes about 29.2 seconds to run
+on my CoderDeck, which is a 2011 macbook air. Turning off array bounds checking yielded
+a run time of 29.0 seconds. So might as well leave it on.
+
 ----------
+
+
 
 ## Day 2
 
