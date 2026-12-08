@@ -13,7 +13,7 @@ florbmonster: procedure options(main);
     declare squareCount fixed;
     declare totalSquares fixed init(0);
     
-    declare 1 points(1000),
+    declare 1 points(4000),
                2 row fixed,
                2 column fixed;
     declare pointCount fixed init(0);
