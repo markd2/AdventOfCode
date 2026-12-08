@@ -85,9 +85,36 @@ gives internal compiler error. Need to try this on VMS if we have a PL/I compile
 
 No shade to Iron Spring - one-personing a gigantic complex language is pretty amazing.
 
+#### Subscript range error
+
+It *is* possibl to turn on subscript bounds checking.  Required pieces are `(subscriptrange):` decorating
+the procedure handling the array, and then throw in a handler:
+
+```
+(subscriptrange):
+florbmonster: procedure options(main);
+...
+    declare 1 points(1000),
+               2 row fixed,
+               2 column fixed;
+    declare pointCount fixed init(0);
+
+    on subscriptrange do;
+        put skip list ('oops all subscripts');
+        stop;
+    end;
+...
+```
+
+
 ### Part the second
 
-
+oof - rotational rectangles. I was never good at computational geometry.  Everything is
+pixels on a grid.  Going to let the brain percolate on this. But I have a feeling it'll
+be something like "every point needs to move horizontally by x and vertically by y, if
+each of those visits a tree, then yay square". So the find squares will grow a loop to
+do all combinations of (0...squareSize)x2 or something, making sure not double-count 
+things
 
 ----------
 

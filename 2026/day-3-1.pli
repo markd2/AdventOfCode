@@ -1,6 +1,7 @@
 /* day-3-1.pli - advent of code 2026 day 3 part 1
  */
 
+(subscriptrange):
 florbmonster: procedure options(main);
     declare sysin file stream input env (v text recsize(4096));
 
@@ -12,10 +13,15 @@ florbmonster: procedure options(main);
     declare squareCount fixed;
     declare totalSquares fixed init(0);
     
-    declare 1 points(5000),
+    declare 1 points(1000),
                2 row fixed,
                2 column fixed;
     declare pointCount fixed init(0);
+
+    on subscriptrange do;
+        put skip list ('oops all subscripts');
+        stop;
+    end;
 
     grid = 0;
 
