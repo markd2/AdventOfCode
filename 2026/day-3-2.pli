@@ -64,7 +64,7 @@ florbmonster: procedure options(main);
             column = points(scan).column;
 
             /* now spin through different combinations of d1 and d2 */
-            do d1 = 0 to squareSize;
+            do d1 = -squareSize to squareSize-1;
                 d2 = squareSize;
                 if isSquareAt(row, column, d1, d2) then do;
                     put skip edit ('found one at ', row, column, '   deltae', d1, d2) (A, F(4,0), F(4,0), A, F(4,0), F(4,0));
