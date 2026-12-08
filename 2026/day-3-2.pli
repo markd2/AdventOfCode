@@ -33,9 +33,10 @@ florbmonster: procedure options(main);
     end;
 
     call extractPoints;
-
+/*
      call printGrid; 
      call printPoints; 
+*/
     
     do squareSize = 1 to order;
         squareCount = countSquares(squareSize);
@@ -67,22 +68,10 @@ florbmonster: procedure options(main);
             do d1 = -squareSize to squareSize-1;
                 d2 = squareSize;
                 if isSquareAt(row, column, d1, d2) then do;
-                    put skip edit ('found one at ', row, column, '   deltae', d1, d2) (A, F(4,0), F(4,0), A, F(4,0), F(4,0));
+/*                    put skip edit ('found one at ', row, column, '   deltae', d1, d2) (A, F(4,0), F(4,0), A, F(4,0), F(4,0)); */
                     squareCount = squareCount + 1;
                 end;
             end;
-
-/*
-            do d1 = 0 to squareSize;
-                do d2 = d1 to squareSize;
-                    if d1 = 0 & d2 = 0 then iterate;
-                    if isSquareAt(row, column, d1, d2) then do;
-                        put skip edit ('found one at ', row, column, '   deltae', d1, d2) (A, F(4,0), F(4,0), A, F(4,0), F(4,0));
-                        squareCount = squareCount + 1;
-                    end;
-                end;
-            end;
-*/
         end;
 
         return (squareCount);
@@ -100,7 +89,7 @@ florbmonster: procedure options(main);
 
 /*        if row ¬= 4 | column ¬= 1 | d1 ¬= 0 | d2 ¬= 1 then return (0); */
 
-        put skip edit ('izzit ', row, column, d1, d2) (A, F(3,0), F(3,0), F(3,0), F(3,0));
+/*        put skip edit ('izzit ', row, column, d1, d2) (A, F(3,0), F(3,0), F(3,0), F(3,0)); */
 
 /*
         put skip list ('ok ', r, c, grid(r, c));
@@ -109,7 +98,7 @@ florbmonster: procedure options(main);
         
         /* blue */
         if grid(r, c) = 0 then do;
-            put skip list ("early 1");
+/*            put skip list ("early 1"); */
             return (0);
         end;
 
@@ -119,12 +108,12 @@ florbmonster: procedure options(main);
 /*        put skip list ('eval at', r, c); */
 
         if r < 1 | c < 1 | r > order | c > order then do;
-            put skip list ("early 2 oob");
+/*            put skip list ("early 2 oob"); */
             return (0);
         end;
 
         if grid(r, c) = 0 then do;
-            put skip list ("early 2");
+/*            put skip list ("early 2"); */
             return (0);
         end;
 
@@ -134,12 +123,12 @@ florbmonster: procedure options(main);
 /*        put skip list ('eval at', r, c); */
 
         if r < 1 | c < 1 | r > order | c > order then do;
-            put skip list ("early 3 oob");
+/*            put skip list ("early 3 oob"); */
             return (0);
         end;
 
         if grid(r, c) = 0 then do;
-            put skip list ("early 3");
+/*            put skip list ("early 3"); */
             return (0);
         end;
 
@@ -149,12 +138,12 @@ florbmonster: procedure options(main);
 /*        put skip list ('eval at', r, c); */
 
         if r < 1 | c < 1 | r > order | c > order then do;
-            put skip list ("early 4 oob");
+/*            put skip list ("early 4 oob"); */
             return (0);
         end;
 
         if grid(r, c) = 0 then do;
-            put skip list ("early 4");
+/*            put skip list ("early 4"); */
             return (0);
         end;
 
