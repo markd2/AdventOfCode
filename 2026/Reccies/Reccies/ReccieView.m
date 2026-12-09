@@ -76,7 +76,6 @@ unsigned char grid[150][150];
     CGFloat min = MIN(self.bounds.size.width, self.bounds.size.height);
     CGFloat span = min / self.order;
 
-
     NSColor.lightGrayColor.set;
     for (NSInteger i = 0; i <= self.order; i++) {
         [NSBezierPath strokeLineFromPoint: CGPointMake(0, i * span)
@@ -88,11 +87,33 @@ unsigned char grid[150][150];
 } // drawGrid
 
 
+- (CGRect) treeRectForRow: (NSInteger) row  column: (NSInteger) column {
+    CGFloat min = MIN(self.bounds.size.width, self.bounds.size.height);
+    CGFloat span = min / self.order;
+
+    CGRect rect = CGRectMake(column * span, row * span, span, span); // span span baked beans span span span and span
+    
+    return rect;
+} // treeRectForRow
+
+
+- (void) drawTrees {
+    NSColor.greenColor.set;
+
+    for (TreePoint *point in self.points) {
+        CGRect rect = [self treeRectForRow: point.row  column: point.column];
+        NSRectFill(rect);
+    }
+
+} // drawTrees
+
+
 - (void) drawRect: (CGRect) rect {
     [[NSColor whiteColor] set];
     NSRectFill(self.bounds);
     
     [self drawGrid];
+    [self drawTrees];
     
     [[NSColor blackColor] set];
     NSFrameRect(self.bounds);
