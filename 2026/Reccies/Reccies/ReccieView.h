@@ -1,16 +1,6 @@
-//
-//  ReccieView.h
-//  Reccies
-//
-//  Created by markd on 12/9/26.
-//
 
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 
-NS_ASSUME_NONNULL_BEGIN
+@interface ReccieView : NSView
 
-@interface ReccieView : NSObject
-
-@end
-
-NS_ASSUME_NONNULL_END
+@end // ReccieView
