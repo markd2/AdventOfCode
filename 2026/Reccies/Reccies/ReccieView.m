@@ -28,6 +28,11 @@ unsigned char grid[150][150];
 
 @implementation ReccieView
 
+- (BOOL) isFlipped {
+    return (YES);
+} // isFlippaDaBits
+
+
 - (void) inhaleSampleData {
     _points = NSMutableArray.new;
 
@@ -42,6 +47,7 @@ unsigned char grid[150][150];
     NSInteger r = 0, c = 0;
     
     for (NSString *row in rows) {
+        if (row.length == 0) break;
         c = 0;
         for (NSInteger i = 0; i < self.order; i++) {
             if ([row characterAtIndex: i] == '#') {
@@ -66,11 +72,28 @@ unsigned char grid[150][150];
 
 } // initWithCoder
 
+- (void) drawGrid {
+    CGFloat min = MIN(self.bounds.size.width, self.bounds.size.height);
+    CGFloat span = min / self.order;
+
+
+    NSColor.lightGrayColor.set;
+    for (NSInteger i = 0; i <= self.order; i++) {
+        [NSBezierPath strokeLineFromPoint: CGPointMake(0, i * span)
+                                  toPoint: CGPointMake(min, i * span)];
+        [NSBezierPath strokeLineFromPoint: CGPointMake(i * span, 0)
+                                  toPoint: CGPointMake(i * span, min)];
+    }
+
+} // drawGrid
+
 
 - (void) drawRect: (CGRect) rect {
     [[NSColor whiteColor] set];
     NSRectFill(self.bounds);
-
+    
+    [self drawGrid];
+    
     [[NSColor blackColor] set];
     NSFrameRect(self.bounds);
 
